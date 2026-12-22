@@ -53,18 +53,8 @@ hardware is not required in CI.
 ## Release assets
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`. It validates the
-project, builds one universal `.pyz` on 64-bit Windows, tests that zipapp on
-all three operating systems, and builds native CLI executables on Linux,
-Windows, and macOS.
-
-Build the universal `.pyz` on 64-bit Windows:
-
-```sh
-uv sync --locked --extra pyz --extra pyz-build
-uv run --locked --extra pyz --extra pyz-build python scripts/build_pyz.py
-```
-
-Build a native executable on the current platform:
+project and builds native CLI executables on Linux, Windows, and macOS. Build
+an executable on the current platform:
 
 ```sh
 uv sync --locked --extra release

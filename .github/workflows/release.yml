@@ -64,52 +64,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  pyz:
-    name: Build universal .pyz
-    needs: validate
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - name: Install locked zipapp tools and all platform dependencies
-        run: uv sync --locked --extra pyz --extra pyz-build
-      - name: Build universal .pyz
-        run: uv run --locked --extra pyz --extra pyz-build python scripts/build_pyz.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: universal-pyz
-          path: dist/release/forceaudiodevice.pyz
-          if-no-files-found: error
-          retention-days: 14
-
-  test-pyz:
-    name: Test universal .pyz (${{ matrix.os }})
-    needs: pyz
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
-    steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
-      - uses: actions/download-artifact@v4
-        with:
-          name: universal-pyz
-          path: release-assets
-      - name: Smoke-test zipapp
-        run: python release-assets/forceaudiodevice.pyz --version
-
   publish:
     name: Publish GitHub release
-    needs: [package, test-pyz]
+    needs: package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

@@ -19,14 +19,12 @@ Python 3.10 or later is required.
 
 ### Prebuilt releases
 
-On each `v*` tag, GitHub Actions publishes one cross-platform `.pyz` and
-standalone CLI executables for Linux, Windows, and macOS. Download them from
+On each `v*` tag, GitHub Actions publishes standalone CLI executables for
+Linux, Windows, and macOS. Download the matching executable from
 [GitHub Releases](https://github.com/marvin1099/Forceaudiodevice/releases).
-The `.pyz` requires CPython 3.10 or later (64-bit on Windows); native
-executables do not require a separate Python install.
+The executables do not require a separate Python install.
 
 ```sh
-python forceaudiodevice.pyz list
 ./forceaudiodevice-linux-x86_64 list
 ```
 

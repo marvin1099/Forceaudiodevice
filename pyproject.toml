@@ -23,11 +23,6 @@ dev = [
     "pytest>=8.0",
     "ruff>=0.6",
 ]
-pyz = [
-    "pycaw>=20251023",
-    "pulsectl>=24.12.0",
-]
-pyz-build = ["shiv>=1.0.8"]
 release = ["pyinstaller>=6.10"]
 
 [project.scripts]
