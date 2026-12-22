@@ -1,10 +1,9 @@
-"""Build per-platform zipapp and standalone CLI release assets."""
+"""Build a standalone CLI executable for the current platform."""
 
 from __future__ import annotations
 
 import argparse
 import platform
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -32,24 +31,6 @@ def main() -> int:
         elif architecture in {"amd64", "x86_64"}:
             architecture = "x86_64"
         target = f"macos-{architecture}"
-
-    pyz_path = output_dir / f"forceaudiodevice-{target}.pyz"
-    shiv = shutil.which("shiv")
-    if shiv is None:
-        raise SystemExit("shiv is not installed; sync with the release extra")
-
-    _run(
-        [
-            shiv,
-            "--entry-point",
-            "forceaudiodevice.cli:main",
-            "--output-file",
-            str(pyz_path),
-            "--reproducible",
-            ".",
-        ]
-    )
-    _run([sys.executable, str(pyz_path), "--version"])
 
     executable_name = f"forceaudiodevice-{target}"
     pyinstaller_command = [
