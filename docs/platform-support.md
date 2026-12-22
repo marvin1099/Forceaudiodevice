@@ -1,0 +1,99 @@
+# Platform support and audio API notes
+
+Roles are exposed by each adapter instead of being forced into a single
+cross-platform list. `forceaudiodevice list` shows the roles available on the
+current OS.
+
+## Windows
+
+The Windows adapter uses [Pycaw](https://github.com/AndreMiras/pycaw), which
+wraps Windows Core Audio. It enumerates active render (playback) and capture
+(recording) endpoints and exposes the `eConsole`, `eMultimedia`, and
+`eCommunications` roles for each direction:
+
+- `playback.console`, `playback.multimedia`,
+  `playback.communications`
+- `recording.console`, `recording.multimedia`,
+  `recording.communications`
+
+The six roles are set independently. A legacy regular playback/recording
+target is migrated to both Console and Multimedia, matching the conventional
+meaning of a regular default. Pycaw's default-device operation uses Windows
+PolicyConfig COM interfaces; that part is an OS API surface which may change
+independently of the public Core Audio enumeration interfaces.
+
+The code targets Windows 10/11. Hardware, driver, and older-Windows
+compatibility are not covered by the Linux development machine; the CI
+Windows job runs mocked backend contracts and does not change the runner's
+audio defaults.
+
+## Linux: PulseAudio and PipeWire Pulse compatibility
+
+The preferred Linux adapter is [pulsectl](https://github.com/mk-fg/python-pulse-control),
+a maintained Python client for the PulseAudio protocol. It can communicate
+with PulseAudio or with PipeWire's `pipewire-pulse` service. IDs are the
+server's sink/source names.
+
+It exposes `playback` and `recording`, corresponding to the server's one
+default sink and one default source. Neither the PulseAudio default API nor
+PipeWire's PulseAudio compatibility layer exposes separate system-wide
+communication roles. Applications may request their own endpoint, and an
+existing stream may stay on its current endpoint. Access to the user's Pulse
+socket is required; a container or sandbox may need an audio socket permission.
+
+## Linux: native PipeWire with WirePlumber
+
+If no PulseAudio-compatible server is reachable, the fallback uses
+WirePlumber's `wpctl` and PipeWire's `pw-dump`. It exposes `playback` and
+`recording`, and maps stable `node.name` properties to current PipeWire object
+IDs each time it applies a change, so runtime object IDs are never saved in a
+policy.
+
+The fallback requires both commands in `PATH` and a running PipeWire daemon
+managed by WirePlumber. The adapter exposes `Audio/Sink` and `Audio/Source`
+nodes; duplex nodes are not selectable through `wpctl set-default`. Other
+PipeWire session managers and custom node policies have not been validated.
+There are no separate communication defaults.
+
+## macOS
+
+The macOS adapter uses the public Core Audio `AudioObject` C API through
+Python's standard `ctypes` library; it has no extra Python dependency. It
+exposes:
+
+- `playback`: `kAudioHardwarePropertyDefaultOutputDevice`
+- `recording`: `kAudioHardwarePropertyDefaultInputDevice`
+- `system-sounds-playback`: `kAudioHardwarePropertyDefaultSystemOutputDevice`
+
+The system-sounds output is an independent route for system-generated sounds
+such as alerts. It is not a communication playback role. Core Audio does not
+expose separate system-wide communication playback and recording defaults.
+
+The adapter uses Core Audio device UIDs as saved IDs, resolving them to current
+`AudioDeviceID` values at the time of a change. It checks at runtime whether a
+default property is writable and reports a clear backend error if not. The
+adapter has mocked contract tests, but no macOS machine or audio hardware is
+available in this development environment; real-device behavior,
+macOS-version compatibility, and system-sounds property writability still
+need validation on macOS before release claims are made.
+
+## Not supported
+
+- ALSA-only Linux setups without PulseAudio or WirePlumber.
+- Other Linux session managers (for example, PipeWire without WirePlumber) not
+  covered by these adapters.
+- Per-application routing or moving streams that are already open.
+- Automatic startup registration. Use the OS's service/task tools explicitly
+  if a persistent `watch` process is wanted.
+- Independent Linux/macOS communication defaults; these are not exposed by the
+  system APIs used here.
+
+## API references
+
+- [Pycaw project and default-device support](https://github.com/AndreMiras/pycaw)
+- [Windows Core Audio endpoint roles](https://learn.microsoft.com/en-us/windows/win32/coreaudio/device-roles)
+- [PulseAudio protocol](https://www.freedesktop.org/wiki/Software/PulseAudio/)
+- [PipeWire PulseAudio protocol](https://docs.pipewire.org/page_module_protocol_pulse.html)
+- [WirePlumber `wpctl` manual](https://pipewire.pages.freedesktop.org/wireplumber/tools/wpctl.html)
+- [Apple Core Audio](https://developer.apple.com/documentation/coreaudio)
+- [Apple: default output vs. system output device](https://developer.apple.com/library/archive/qa/qa1016/_index.html)
