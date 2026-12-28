@@ -1,92 +1,114 @@
-# Force Default Audiodevice (Python Update V1.2) 
-# Table of Contents
-- Script Info | L10 | Some info of the Script
-- IMPORTANT | L24 | Important things to know when using this script
-- Installation | L39 | The instalation of the script
-- ARGUMENTS | L65 | Parrameters / Arguments to run with the script
-- CREATED FILES | 75 | Files that the script creates
-- OPERATING SYSTEM | L90 | Info about Windows only support (no Mac and Linux support)
+# ForceAudioDevice
 
-# Script Info | L10
-This Python script will use the nirsoft.net tool SoundVolumeView (also vbs and the bat files) that ***ONLY WORKS ON WINDOWS*** to check and change the:
-- default comunication playback audio device
-- default playback audio device
-- default comunication recording audio device
-- default recording audio device       
+List audio devices, choose system defaults, and keep a selected setup enforced.
+Create named profiles for different activities and switch them from scripts or
+other automation.
 
-To what you set it to if it is nessesery.
+## Install
 
-The Python script is unsing the librarys (only needed for the .py not the .exe):  
-urllib.request, subprocess, zipfile, msvcrt, json, time, sys, os 
+### Recommended: install from source with uv
 
-It also only uses the command line as input for if it needs to be deploied on a windows server.  
+```sh
+git clone https://github.com/marvin1099/Forceaudiodevice.git
+cd Forceaudiodevice
+uv tool install .
+forceaudiodevice --help
+```
 
-# IMPORTANT | L24
-The new python script is ***NOT COMPATIBLE*** with the old autohotkey / powershell config files from versions before 1.0.   
-Because of the dependency of the nirsoft.net tool SoundVolumeView (also the vbs and the bat files) it still ***ONLY WORKS ON WINDOWS***.     
-Allways enter the ***number*** in ***front*** of the audio device you want to use.	    
-The ***name*** or the ***id*** of the devices will spitt out an error.       
-First time run it inside a emty folder where it can stay so it doesn't create a mess and is easy to find.  
-Version 1.2 will be the last version in 1.x.   
-Any future work will use a reworked version.      
-This is far in the future if ever an update will be made.       
-Right now this will be the final version.    
+Python 3.10 or later is required.
 
-To change the default audiodevices after setup delete,	     
-"***INPUT_SCRIPT_NAME_HERE***-AudioDevices.json" (the default name is "Forceaudiodevice-AudioDevices.json").	          
-You can also rename it or move it to use it later (for that to work just rename it back or move it back later).	        
+### Prebuilt releases
 
-# Installation | L39
-Download the newest:
-- .zip (full project, unzib somewhere it can stay),
-- .exe (easy script, place it somewhere it can stay), 
-- .py (sorce code script, place it somewhere it can stay), 
+On each `v*` tag, GitHub Actions publishes standalone CLI executables for
+Linux, Windows, and macOS. Download the matching executable from
+[GitHub Releases](https://github.com/marvin1099/Forceaudiodevice/releases).
+The executables do not require a separate Python install.
 
-by opening the releases section or open this link:     
-https://codeberg.org/marvin1099/Forceaudiodevice/releases     
-When you run it in the next step,  
-keep in mind to allways run it inside a the folder so the files won't replace anything as sayed in important.   
-Run the ***INPUT_SCRIPT_NAME_HERE***.exe or ***INPUT_SCRIPT_NAME_HERE***.py it will ask you for:
-- Default playback and recording audio device (Here enter the numbers of what you want)
-- - This can be left emty to skip, given only a speaker / microfon or given both
-- Default comunication playback and comunication recording audio device
-- - This can be left emty to skip, given only a speaker / microfon or given both
-- If you like to have a shorcut it in the statup folder 
-- - If you say yes it wil start by itself when you start the pc
+```sh
+./forceaudiodevice-linux-x86_64 list
+```
 
-After this change a audio device to something wrong and see if it changes to what you set it up for.
+### pip
 
-This will save the ***IDs*** of the speakers and / or microfons in to "***INPUT_SCRIPT_NAME_HERE***-AudioDevices.json".           
-This path can be canged while it is running by editing the path inside the "***INPUT_SCRIPT_NAME_HERE***-AudioDDesination.txt".         
-Both files can be switched while the script runs but if the:      
-- "***INPUT_SCRIPT_NAME_HERE***-AudioDevices.json" is missing it will exit the script after 60 seconds if not replaced in that time.
-- "***INPUT_SCRIPT_NAME_HERE***-AudioDDesination.txt" is missing it will exit the script after 20 seconds if not replaced in that time.
+From a checkout, `python -m pip install .` is also supported. On Linux,
+PulseAudio or PipeWire's `pipewire-pulse` must be running. Native PipeWire
+without Pulse compatibility uses WirePlumber's `wpctl` and PipeWire's `pw-dump`.
 
-# ARGUMENTS | L65
-Availible arguments / parrameters are       
-- 'help' to dsplay this in the commandline       
-- 'exit' to only run the configuration and exit       
-- Any argument that includes Soundvolumeview will be used as the Soundvolumeview file       
-- Any argument that ends with 'json' or 'ini' will be used as the save location for the device config file       
-- Any argument that ends with 'txt' will be used to create a file.       
-- - Inside of it you can change the device config file location.       
-- - - It will aply while the programm runs.
-                
-# CREATED FILES | L75
-This script creates multiple files and a few temorary files:
-- "***INPUT_SCRIPT_NAME_HERE***-AudioDevices.json" is where the script saves the ids of the audio devices.
-- "***INPUT_SCRIPT_NAME_HERE***-AudioDDesination.txt" is where you can change the file path for the file above while the script runns.
-- "***INPUT_SCRIPT_NAME_HERE***.vbs" is the file to start the script hidden.
-- "SoundVolumeView.exe" is the tool that changes the audio devices and scans them.
+## Quick start
 
-Now the temporrary files (all of them will olny exist shortly):
-- "SoundVolumeViewTemp.json" is the audio devices scan report file from SoundVolumeView.
-- "CreateShortcut.vbs" is the file that creates the shortcut in the autostart folder.
-- "input.bat" is the file that is used to grab user input with timeout.
-- "pause.bat" is the file that is used to exit with any key or timeout.
+```sh
+forceaudiodevice list
+forceaudiodevice set playback DEVICE_ID
+forceaudiodevice status
+```
 
-All of these files will be inside the script directory if to specified otherwise.
+Role and device IDs are platform-specific; copy them from `list`.
 
-# OPERATING SYSTEM | L90
-This script could technically run on mac or linux but SoundVolumeView (also the vbs and the bat files) is windows only.       
-Other operating systems will probably have a easyer way of doing this (linux will for shure).
+## Profiles and automation
+
+Initialize a config, then create or copy profiles and configure their devices:
+
+```sh
+forceaudiodevice init
+forceaudiodevice profile create calls
+forceaudiodevice profile copy default gaming
+forceaudiodevice profile list
+forceaudiodevice configure --profile gaming
+```
+
+Activate a profile with:
+
+```sh
+forceaudiodevice apply --profile gaming
+```
+
+This validates the profile, saves it as active, and applies it immediately.
+Run `watch` to keep enforcing the active profile; `watch --once` applies it once
+and exits. Automation can call `apply --profile NAME` when an app, game, or call
+starts.
+
+`configure` is an interactive terminal wizard. Enter keeps a setting, `0`
+leaves that role unchanged, and a device number assigns it. It saves the
+profile without activating a different one.
+
+See [configuration details](docs/configuration.md) for the profile format and
+config paths.
+
+## Start at login
+
+To keep enforcing the active profile in the background, configure your OS to
+start `forceaudiodevice watch` at login. See the
+[start-at-login instructions](docs/configuration.md#start-at-login) for Windows,
+Linux, and macOS.
+
+## Platform support
+
+| Platform | Supported defaults |
+| --- | --- |
+| Windows 10/11 | Playback and recording: Console, Multimedia, Communications |
+| Linux: PulseAudio / PipeWire Pulse | Playback and recording |
+| Linux: PipeWire with WirePlumber | Playback and recording |
+| macOS | Playback, recording, and separate system-sounds output |
+
+On current Windows versions (10/11), Console and Multimedia defaults move
+together. Leave Multimedia unset in Windows profiles to avoid conflicting
+assignments. Linux and macOS do not expose Windows-style communication defaults.
+See [platform details and limitations](docs/platform-support.md) for more
+information and version caveats.
+
+> Linux support is mainly for cross-platform convenience and changing the
+> system playback/recording defaults. For per-app routing (for example, games
+> to speakers and calls to headphones), use PipeWire/WirePlumber policy or
+> PulseAudio configuration; that is outside this tool's scope.
+
+## Development
+
+```sh
+uv sync --locked --extra dev
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src/forceaudiodevice
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build and CI instructions.
