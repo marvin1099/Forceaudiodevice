@@ -16,11 +16,38 @@ wraps Windows Core Audio. It enumerates active render (playback) and capture
 - `recording.console`, `recording.multimedia`,
   `recording.communications`
 
-The six roles are set independently. A legacy regular playback/recording
-target is migrated to both Console and Multimedia, matching the conventional
-meaning of a regular default. Pycaw's default-device operation uses Windows
-PolicyConfig COM interfaces; that part is an OS API surface which may change
-independently of the public Core Audio enumeration interfaces.
+The adapter exposes all six role IDs, but they are not necessarily independent.
+On the Windows 11 test guest (build 26300), setting either Console or
+Multimedia changed both roles to the same endpoint for playback and recording.
+Communications remained independently selectable. This was verified by setting
+each role separately and reading all defaults back.
+
+For Windows profiles on that tested build, use Console for the regular
+playback/recording default and Communications for calls. Leave Multimedia
+unspecified. If a profile assigns different endpoints to Console and
+Multimedia, applying one role can move both to that role's endpoint, so the
+assignments cannot reliably be enforced independently. `list` and `status`
+still expose Multimedia because it is a Core Audio role.
+
+For backward compatibility, importing a legacy regular playback/recording
+target still populates both Console and Multimedia. When changing that target
+in a migrated Windows profile, remove the stale Multimedia assignment as well;
+otherwise it can move Console back to the old endpoint when the profile is
+applied.
+
+Microsoft documents that Windows Vista's Sound UI assigned all three roles to
+one device, while Windows 7 added a separate default communications device.
+That describes the UI behavior, not the per-role side effect measured above.
+Pycaw's default-device operation uses Windows PolicyConfig COM interfaces, an
+OS API surface which may change independently of the public Core Audio
+enumeration interfaces. The Console/Multimedia coupling is not documented as a
+cross-version guarantee. This guidance treats it as the current Windows 10/11
+behavior, but this project's live test was on Windows 11 build 26300. An
+[independent report](https://zenn.dev/gsnhjj/articles/go-windows-ipolicyconfig-default-audio)
+also reproduces it on Windows 11 25H2 build 26200. We have not found a
+single-role API test that confirms when the behavior first appeared; the Vista
+and Windows 7 Sound UI history does not prove the private API behavior on those
+versions.
 
 The code targets Windows 10/11. Hardware, driver, and older-Windows
 compatibility are not covered by the Linux development machine; the CI

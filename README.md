@@ -63,10 +63,9 @@ forceaudiodevice apply --profile gaming
 ```
 
 This validates the profile, saves it as active, and applies it immediately.
-Run `watch` to keep enforcing the active profile; start it at login if you want
-enforcement to continue in the background. `watch --once` applies the active
-profile once and exits. Automation can call `apply --profile NAME` when an app,
-game, or call starts.
+Run `watch` to keep enforcing the active profile; `watch --once` applies it once
+and exits. Automation can call `apply --profile NAME` when an app, game, or call
+starts.
 
 `configure` is an interactive terminal wizard. Enter keeps a setting, `0`
 leaves that role unchanged, and a device number assigns it. It saves the
@@ -74,6 +73,13 @@ profile without activating a different one.
 
 See [configuration details](docs/configuration.md) for the profile format and
 config paths.
+
+## Start at login
+
+To keep enforcing the active profile in the background, configure your OS to
+start `forceaudiodevice watch` at login. See the
+[start-at-login instructions](docs/configuration.md#start-at-login) for Windows,
+Linux, and macOS.
 
 ## Platform support
 
@@ -84,8 +90,16 @@ config paths.
 | Linux: PipeWire with WirePlumber | Playback and recording |
 | macOS | Playback, recording, and separate system-sounds output |
 
-Linux and macOS do not expose Windows-style communication defaults. See
-[platform details and limitations](docs/platform-support.md).
+On current Windows versions (10/11), Console and Multimedia defaults move
+together. Leave Multimedia unset in Windows profiles to avoid conflicting
+assignments. Linux and macOS do not expose Windows-style communication defaults.
+See [platform details and limitations](docs/platform-support.md) for more
+information and version caveats.
+
+> Linux support is mainly for cross-platform convenience and changing the
+> system playback/recording defaults. For per-app routing (for example, games
+> to speakers and calls to headphones), use PipeWire/WirePlumber policy or
+> PulseAudio configuration; that is outside this tool's scope.
 
 ## Development
 
