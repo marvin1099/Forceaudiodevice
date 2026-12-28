@@ -4,12 +4,15 @@ List audio devices, choose system defaults, and keep a selected setup enforced.
 Create named profiles for different activities and switch them from scripts or
 other automation.
 
+[Primary repository: Codeberg](https://codeberg.org/marvin1099/Forceaudiodevice) ·
+[GitHub mirror](https://github.com/marvin1099/Forceaudiodevice)
+
 ## Install
 
 ### Recommended: install from source with uv
 
 ```sh
-git clone https://github.com/marvin1099/Forceaudiodevice.git
+git clone https://codeberg.org/marvin1099/Forceaudiodevice.git
 cd Forceaudiodevice
 uv tool install .
 forceaudiodevice --help
@@ -19,10 +22,10 @@ Python 3.10 or later is required.
 
 ### Prebuilt releases
 
-On each `v*` tag, GitHub Actions publishes standalone CLI executables for
-Linux, Windows, and macOS. Download the matching executable from
-[GitHub Releases](https://github.com/marvin1099/Forceaudiodevice/releases).
-The executables do not require a separate Python install.
+GitHub Actions builds standalone CLI executables for Linux x86_64, Windows
+x86_64, and macOS x86_64. Download them from [Codeberg Releases](https://codeberg.org/marvin1099/Forceaudiodevice/releases)
+(primary) or [GitHub Releases](https://github.com/marvin1099/Forceaudiodevice/releases)
+(mirror). The executables do not require a separate Python install.
 
 ```sh
 ./forceaudiodevice-linux-x86_64 list
