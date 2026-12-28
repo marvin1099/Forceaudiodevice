@@ -65,10 +65,28 @@ Replace the example executable paths with the actual path on your system.
 
 ### Windows
 
-1. Press `Win+R`, enter `shell:startup`, and press Enter.
-2. Create a shortcut to `forceaudiodevice.exe`.
-3. In the shortcut's **Target** field, append `watch` after the executable path,
-   for example: `"C:\path\to\forceaudiodevice.exe" watch`.
+For a console build, use a VBScript wrapper so the watcher starts without a
+visible console window. Press `Win+R`, enter `shell:startup`, and save a file
+named `ForceAudioDeviceWatch.vbs` in the folder:
+
+```vbscript
+Set WShell = CreateObject("WScript.Shell")
+WShell.Run """C:\path\to\forceaudiodevice.exe"" watch", 0, False
+Set WShell = Nothing
+```
+
+Replace the executable path with its full path on your system. The `0` asks
+Windows Script Host to hide the launched window; `False` lets the script return
+without waiting for the watcher to exit. See Microsoft's
+[WshShell.Run documentation](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/windows-scripting/d5fk67ky(v=vs.84)?redirectedfrom=MSDN)
+for the window-style argument.
+
+Save the `.vbs` file directly in the current user's Startup folder. If `.vbs`
+files are not associated with Windows Script Host, create a shortcut targeting
+`%SystemRoot%\System32\wscript.exe` and pass it the full path to the `.vbs`
+file. VBScript is deprecated and may need to be enabled as a Feature on Demand
+in future Windows releases; see Microsoft's
+[VBScript availability notes](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features-resources#vbscript).
 
 ### Linux
 
