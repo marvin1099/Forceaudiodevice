@@ -81,23 +81,28 @@ body:
     attributes:
       label: Terminal output or startup log
       description: |
-        Paste the output or error from the command. The CLI does not create a
-        log file on its own. If `watch` runs at startup, redirect its output and
-        errors to a file.
+        Paste the command output or error. The CLI does not save logs
+        unless you redirect its output. For startup `watch`, redirect
+        both output and errors to a file.
 
-        Windows: open `shell:startup` (Win+R), edit the VBS file, and replace its
-        `WShell.Run` line with this (change the executable path):
+        Windows: open `shell:startup` (Win+R) and edit the VBS file.
+        Replace its `WShell.Run` line with this block. Change the
+        executable path:
 
         ```vbscript
-        WShell.Run "cmd.exe /c """"C:\path\to\forceaudiodevice.exe"" watch >> ""%USERPROFILE%\forceaudiodevice-watch.log"" 2>&1""", 0, False
+        q = Chr(34)
+        exe = q & "C:\path\to\forceaudiodevice.exe" & q
+        log = q & "%USERPROFILE%\forceaudiodevice-watch.log" & q
+        command = "cmd.exe /c " & q & exe & " watch >> " & log & " 2>&1" & q
+        WShell.Run command, 0, False
         ```
 
         The log is `%USERPROFILE%\forceaudiodevice-watch.log`.
 
-        Linux shell startup command: append
+        Linux shell startup: append this to the startup command:
         `>> "$HOME/forceaudiodevice-watch.log" 2>&1`.
-        macOS LaunchAgent: set both `StandardOutPath` and `StandardErrorPath`
-        in the plist to the log file path.
+        For a macOS LaunchAgent, set `StandardOutPath` and
+        `StandardErrorPath` in its plist to the log file path.
       render: shell
 
   - type: textarea
