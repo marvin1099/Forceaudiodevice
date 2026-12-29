@@ -1,0 +1,112 @@
+name: Bug report
+description: Report a problem with ForceAudioDevice
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you were trying to do.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the commands you ran.
+      placeholder: |
+        1. Run `forceaudiodevice ...`
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Other
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: os-details
+    attributes:
+      label: OS version and system type
+      description: |
+        Windows: run `winver` (Win+R) for the version/build; Settings > System >
+        About shows the system type.
+        macOS: Apple menu > About This Mac; include the version and chip.
+        Linux: run `cat /etc/os-release` and `uname -m` in a terminal.
+    validations:
+      required: true
+
+  - type: input
+    id: app-version
+    attributes:
+      label: ForceAudioDevice version
+      description: Run `forceaudiodevice --version`. For a downloaded executable, run it with `--version`. If it will not start, enter "unknown".
+      placeholder: "2.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: How did you install it?
+      options:
+        - Downloaded release executable
+        - uv
+        - pip
+        - Installed from source
+        - Other / not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: terminal-output
+    attributes:
+      label: Terminal output or startup log
+      description: |
+        Paste the output or error from the command. The CLI does not create a
+        log file on its own. If `watch` runs at startup, redirect its output and
+        errors to a file.
+
+        Windows: open `shell:startup` (Win+R), edit the VBS file, and replace its
+        `WShell.Run` line with this (change the executable path):
+
+        ```vbscript
+        WShell.Run "cmd.exe /c """"C:\path\to\forceaudiodevice.exe"" watch >> ""%USERPROFILE%\forceaudiodevice-watch.log"" 2>&1""", 0, False
+        ```
+
+        The log is `%USERPROFILE%\forceaudiodevice-watch.log`.
+
+        Linux shell startup command: append
+        `>> "$HOME/forceaudiodevice-watch.log" 2>&1`.
+        macOS LaunchAgent: set both `StandardOutPath` and `StandardErrorPath`
+        in the plist to the log file path.
+      render: shell
+
+  - type: textarea
+    id: device-list
+    attributes:
+      label: Audio backend and devices (optional)
+      description: Paste the output of `forceaudiodevice list`, if it works.
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
