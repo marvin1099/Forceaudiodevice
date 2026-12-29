@@ -23,7 +23,7 @@ Python 3.10 or later is required.
 ### Prebuilt releases
 
 GitHub Actions builds standalone CLI executables for Linux x86_64, Windows
-x86_64, and macOS x86_64. Download them from [Codeberg Releases](https://codeberg.org/marvin1099/Forceaudiodevice/releases)
+x86_64, and macOS on x86_64 and ARM64. Download them from [Codeberg Releases](https://codeberg.org/marvin1099/Forceaudiodevice/releases)
 (primary) or [GitHub Releases](https://github.com/marvin1099/Forceaudiodevice/releases)
 (mirror). The executables do not require a separate Python install.
 
